@@ -32,6 +32,7 @@ public class CuentaController(
     /// <param name="rememberMe">Si la cookie debe sobrevivir al cerrar el navegador.</param>
     /// <returns>302 al listado, o la misma vista con el error.</returns>
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(string email, string password, bool rememberMe)
     {
         var resultado = await signInManager.PasswordSignInAsync(
@@ -62,6 +63,7 @@ public class CuentaController(
     /// <param name="password2">Repeticón de la clave.</param>
     /// <returns>302 al listado, o la misma vista con el error.</returns>
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Registro(string email, string password, string password2)
     {
         if (password != password2)
@@ -85,12 +87,22 @@ public class CuentaController(
         return RedirectToAction("Index", "Funkos");
     }
 
-    /// <summary>Cierre de sesión: borra la identidad y vuelve al catálogo.</summary>
+    /// <summary>
+    /// Cierre de sesión: borra la identidad y vuelve al catálogo. Es un POST con su
+    /// token (punto 15.4): un GET no debe cerrar nada, porque cualquier página ajena
+    /// podría desconectar al visitante con un enlace.
+    /// </summary>
     /// <returns>302 al listado.</returns>
-    [HttpGet]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Salir()
     {
         await signInManager.SignOutAsync();
+
+        // La sesión de la aplicación (la cesta) es otra cosa, así que se vacía aparte:
+        // quien se va deja la cesta vacía para la siguiente visita del mismo navegador
+        // (punto 18.5, ejemplo 06-ProductosIdentity).
+        HttpContext.Session.Clear();
         return RedirectToAction("Index", "Funkos");
     }
 

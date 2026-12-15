@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc.DataAnnotations;
 using Microsoft.AspNetCore.ResponseCompression;
 using FunkoApp.Shared.Binders;
 using FunkoApp.Shared.Infrastructures;
+using FunkoApp.Shared.Middlewares;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
 // ============================================================
@@ -75,6 +76,12 @@ app.UseAuthorization();
 
 // Caché HTTP: se activa después de autenticación y autorización.
 app.UseOutputCacheConfig();
+
+// Cabeceras de seguridad (punto 15.6) y límite de peticiones (punto 15.7): van antes de
+// los endpoints para que las respuestas de error lleven las cabeceras y para que una
+// petición bloqueada con 429 ni siquiera llegue a ejecutar la página o la acción.
+app.UseMiddleware<SecurityHeadersMiddleware>();
+app.UseMiddleware<RateLimitMiddleware>();
 app.MapRazorPages();
 
 // Endpoint JSON público compartido para comprobar Output Cache y Response Caching.

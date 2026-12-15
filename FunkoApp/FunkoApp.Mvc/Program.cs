@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc.DataAnnotations;
 using Microsoft.AspNetCore.ResponseCompression;
 using FunkoApp.Shared.Binders;
 using FunkoApp.Shared.Infrastructures;
+using FunkoApp.Shared.Middlewares;
 
 // ============================================================
 // FunkoApp - visión MVC
@@ -57,6 +58,9 @@ if (!app.Environment.IsDevelopment())
     // En Development un error sin controlar muestra la página del desarrollador.
     app.UseExceptionHandler("/Funkos/Error");
     app.UseHsts();
+
+    // Lo que solo tiene sentido en producción (punto 20.1.3): también se redirige a HTTPS.
+    app.UseHttpsRedirection();
 }
 
 app.UseResponseCompressionConfig();
@@ -77,6 +81,12 @@ app.UseAuthorization();
 
 // Caché HTTP: se activa después de autenticación y autorización.
 app.UseOutputCacheConfig();
+
+// Cabeceras de seguridad (punto 15.6) y límite de peticiones (punto 15.7): van antes de
+// los endpoints para que las respuestas de error lleven las cabeceras y para que una
+// petición bloqueada con 429 ni siquiera llegue a ejecutar la página o la acción.
+app.UseMiddleware<SecurityHeadersMiddleware>();
+app.UseMiddleware<RateLimitMiddleware>();
 
 // Ruta por convención: Index, Alta, Datos y Error responden aquí.
 // Detalle no: su acción lleva [HttpGet("funkos/{id:int}")] y solo escucha ahí.

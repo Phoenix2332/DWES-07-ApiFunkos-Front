@@ -24,6 +24,10 @@ public static class OptionsConfig
         // 1) La sección se convierte en un objeto que viaja por inyección.
         services.Configure<TiendaConfig>(configuration.GetSection("Tienda"));
 
+        // Las reglas del límite de peticiones (punto 15.7) también viven en la
+        // configuración: cada entorno pone las suyas.
+        services.Configure<RateLimitConfig>(configuration.GetSection("RateLimit"));
+
         // 2) Validación al arrancar: el nombre es obligatorio. ValidateOnStart ejecuta
         //    la validación al crear el primer resolutor de opciones, es decir, en el
         //    arranque, y no cuando ya haya tráfico.

@@ -1499,3 +1499,14 @@ footer > span:first-child {
 .language-switcher { display: flex; align-items: center; gap: .45rem; margin-left: .5rem; }
 .language-switcher a { color: inherit; text-decoration: none; font-size: .78rem; font-weight: 700; padding: .35rem .45rem; border: 1px solid currentColor; border-radius: 999px; opacity: .85; }
 .language-switcher a:hover, .language-switcher a:focus-visible { opacity: 1; background: rgba(255,255,255,.12); }
+
+
+/* El boton de salida del menu es un formulario con token (punto 15.4): se pinta como el enlace. */
+button.login-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}

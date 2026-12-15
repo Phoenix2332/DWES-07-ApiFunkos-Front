@@ -30,7 +30,10 @@
         @if (User.Identity?.IsAuthenticated == true) {
             <span class="login-link">@User.Identity?.Name</span>
             <a class="login-link" asp-page="/Account/MiCuenta">@Localizador["BrandMyArea"] <span>↗</span></a>
-            <a class="login-link" asp-page="/Account/Salir">@Localizador["BrandSignOut"] <span>↗</span></a>
+            @* La salida es un POST con su token (punto 15.4): un GET no debe cerrar nada. *@
+            <form method="post" asp-page="/Account/Salir" class="login-form">
+                <button type="submit" class="login-link">@Localizador["BrandSignOut"] <span>↗</span></button>
+            </form>
         }
         else {
             <a class="login-link" asp-page="/Account/Login">@Localizador["BrandLogin"] <span>↗</span></a>
@@ -52,66 +55,13 @@
     var mensajeAviso = hayAviso ? ((TempData["Success"] as string) ?? (TempData["Error"] as string)) : null;
     var tipoAviso = hayAviso && TempData["Error"] is string ? "error" : "success";
 }
-<dialog id="app-dialog" class="app-dialog" data-message="@mensajeAviso" data-kind="@tipoAviso">
+<dialog id="app-dialog" class="app-dialog" data-message="@mensajeAviso" data-kind="@tipoAviso"
+        data-confirm-text="@(Localizador["Confirm"])" data-close-text="@(Localizador["Close"])">
     <div class="app-dialog-content"><p id="app-dialog-message"></p><div class="app-dialog-actions"><button type="button" id="app-dialog-cancel" class="secondary-button">@Localizador["Cancel"]</button><button type="button" id="app-dialog-ok" class="danger-button">@Localizador["Accept"]</button></div></div>
 </dialog>
 <footer><span>FUNKO<span class="brand-light">VERSE</span></span><span>@Localizador["FooterCourse"]</span>
 </footer>
-<script>
-(() => {
-  const dialog = document.getElementById('app-dialog');
-  const message = document.getElementById('app-dialog-message');
-  const cancel = document.getElementById('app-dialog-cancel');
-  const ok = document.getElementById('app-dialog-ok');
-  let pendingForm = null;
-  let pendingSubmitter = null;
-
-  const close = () => {
-    if (dialog.open) dialog.close();
-    pendingForm = null;
-    pendingSubmitter = null;
-  };
-
-  cancel.addEventListener('click', close);
-  ok.addEventListener('click', () => {
-    const form = pendingForm;
-    const submitter = pendingSubmitter;
-    close();
-    if (!form) return;
-
-    // requestSubmit conserva el botón pulsado (formaction, formmethod y name/value).
-    form.dataset.confirmed = 'true';
-    if (submitter && submitter.form === form) form.requestSubmit(submitter);
-    else form.requestSubmit();
-    delete form.dataset.confirmed;
-  });
-
-  document.addEventListener('submit', event => {
-    const form = event.target;
-    if (!(form instanceof HTMLFormElement) || form.dataset.confirmed === 'true') return;
-
-    const submitter = event.submitter;
-    const confirmation = submitter?.dataset.confirm || form.dataset.confirm;
-    if (!confirmation) return;
-
-    event.preventDefault();
-    pendingForm = form;
-    pendingSubmitter = submitter;
-    message.textContent = confirmation;
-    cancel.hidden = false;
-    ok.textContent = '@Localizador["Confirm"]';
-    dialog.showModal();
-  });
-
-  const initialMessage = dialog.dataset.message;
-  if (initialMessage) {
-    message.textContent = initialMessage;
-    cancel.hidden = true;
-    ok.textContent = '@Localizador["Close"]';
-    dialog.showModal();
-  }
-})();
-</script>
+<script src="~/js/app-dialog.js"></script>
 @await RenderSectionAsync("Scripts", false)
 </body>
 </html>
