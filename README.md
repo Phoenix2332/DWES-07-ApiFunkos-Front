@@ -342,6 +342,31 @@ no coinciden y la clave vieja deja de servir. La batería: **140/140 tests** (un
 y de integración) y **41 peticiones E2E / 63 aserciones** con Bruno.
 
 
+## Seguridad: cabeceras, límite de peticiones y salida (auditoría)
+
+Tras la auditoría (`AUDITORIA-SEGURIDAD.md`, en la raíz) se aplicaron las medidas que el
+temario respalda (puntos 15.6, 15.7, 15.4 y 18.5):
+
+- **Cabeceras de seguridad** (`SecurityHeadersMiddleware`, punto 15.6): `nosniff`,
+  `X-Frame-Options: DENY`, `Content-Security-Policy: default-src 'self'` y
+  `Referrer-Policy`, en toda respuesta. El script del `_Layout` vive en
+  `wwwroot/js/app-dialog.js` (los scripts en línea los bloquea la CSP) y sus textos
+  localizados viajan en `data-*` del diálogo.
+- **Límite de peticiones por niveles** (`RateLimitMiddleware`, punto 15.7): general
+  (5 cada 10 s), escrituras (20 por minuto) y acceso (10 por minuto), con **429** y
+  `Retry-After`. Los cupos viven en la sección `RateLimit`: estrictos en producción y
+  relajados en Development para poder trabajar y ejecutar las suites.
+- **Cierre de sesión con POST y token** (punto 15.4): un GET ya no desconecta. Al salir,
+  además de `SignOutAsync`, se vacía la sesión (`HttpContext.Session.Clear()`), para que
+  la cesta no sobreviva al cierre (punto 18.5).
+- **Token antifalsificación en todos los POST de MVC**, también en `Login` y `Registro`.
+- **Contenedores sin root** (punto 25.5): `USER appuser` (uid 10001), `curl` solo para el
+  `HEALTHCHECK` de `/health`, en los dos `Dockerfile` por fases.
+
+Los tests de los middlewares (5 nuevos) van en `FunkoApp.Test/Unit/Middlewares/`. Quedan
+pendientes de confirmación del profesor el bloqueo de accesos de Identity (`lockoutOnFailure`)
+y la marca `Secure` de las cookies: su detalle no aparece en los materiales consultados.
+
 ## Localización (siguiendo el ejemplo 09-ProductosLocalizacion)
 
 Las dos visiones registran la configuración compartida `AddAppLocalization()` y activan `UseAppLocalization()` antes del enrutamiento. Cada proyecto web contiene su propia clase `SharedResource` y sus recursos `SharedResource.resx`, `SharedResource.en-US.resx` y `SharedResource.ja-JP.resx` en la raíz, junto al marcador. El selector `/Idioma?lang=...` valida la cultura y guarda la cookie estándar `.AspNetCore.Culture`. Se localizan la navegación, la portada/índice y el acceso.
