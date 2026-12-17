@@ -1,18 +1,32 @@
-<<<<<<< HEAD
-# Archivos de compilación
+# Salidas de compilación y de pruebas
 bin/
 obj/
 out/
+TestResults/
+publish/
+BenchmarkDotNet.Artifacts/
 
-# Configuración de IDEs
-.idea/
+# Informes generados de cobertura
+coveragereport/
+/coverage
+/coverage-report
+/coverage-results
+
+# Configuración y ficheros de usuario del IDE
 .vs/
-*.sln.iml
-*.DotSettings.user
-
-# Archivos temporales o locales
+.vscode/
+.idea/
 *.user
 *.suo
+*.sln.iml
+*.DotSettings.user
+*.csproj.user
+.vshistory/
+
+# Copias de seguridad del editor y archivos temporales
+*~
+*.tmp
+*.bak
 *.userprefs
 *.log
 *.dbmdl
@@ -28,55 +42,11 @@ project.assets.json
 packages/
 artifacts/
 
-# Publicaciones y resultados de test
-publish/
-TestResults/
-BenchmarkDotNet.Artifacts/
-
-# Archivos específicos de Visual Studio
-*.csproj.user
-.vshistory/
-
-# Otros
-*.tmp
-*.bak
-.opencode/
-
-/coverage
-/coverage-report
-/coverage-results
-
-# Variables de entorno y credenciales
+# Secretos locales (el .env.example sí se versiona)
 .env
 .env.*
 !.env.example
 !.env.prod.example
-=======
-# Salidas de compilación y de pruebas (guía de supervivencia: 01-git-github.md)
-bin/
-obj/
-TestResults/
-publish/
-
-# Informes generados de cobertura
-coveragereport/
-
-# Configuración y ficheros de usuario del IDE
-.vs/
-.vscode/
-.idea/
-*.user
-*.suo
-
-# Copias de seguridad del editor
-*~
-
-# Logs
-*.log
-
-# Secretos locales (el .env.example sí se versiona)
-.env
 
 # Configuración local del asistente OpenCode
 .opencode/
->>>>>>> dev
