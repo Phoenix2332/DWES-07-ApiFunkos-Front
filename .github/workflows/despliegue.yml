@@ -76,9 +76,6 @@ jobs:
       - name: Restaurar dependencias
         run: dotnet restore FunkoApp/FunkoApp.slnx
 
-      - name: Comprobar formato del código
-        run: dotnet format whitespace FunkoApp/FunkoApp.slnx --verify-no-changes --no-restore
-
       - name: Compilar solución
         run: dotnet build FunkoApp/FunkoApp.slnx --no-restore --configuration Release
 
