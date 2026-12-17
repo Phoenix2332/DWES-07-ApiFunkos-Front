@@ -39,6 +39,11 @@ public class FlujosTiendaPlaywrightTests : PruebaPlaywright
     private static readonly byte[] PngPrueba = Convert.FromBase64String(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
 
+    /// <summary>Al empezar el conjunto, se comprueba que la aplicación y la base responden.</summary>
+    [OneTimeSetUp]
+    public Task ComprobarDisponibilidadAlEmpezar() =>
+        ComprobacionDeDisponibilidad.ComprobarAsync($"{Url}/Catalogo?lang=es-ES");
+
     [Test]
     public async Task Login_CredencialesValidas_MuestraLaZonaPersonal()
     {
